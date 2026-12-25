@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SEC081BCT037</title>
+</head>
+<body>
+
+    <h2>Registration Form</h2>
+
+    <form id="registrationForm">
+
+        Full Name:
+        <input type="text" id="name">
+        <br><br>
+
+        Email:
+        <input type="text" id="email">
+        <br><br>
+
+        Password:
+        <input type="password" id="password">
+        <br><br>
+
+        Confirm Password:
+        <input type="password" id="confirmPassword">
+        <br><br>
+
+        Age:
+        <input type="number" id="age">
+        <br><br>
+
+        <input type="checkbox" id="terms">
+        I agree to terms & conditions
+
+        <br><br>
+
+        <button type="submit">Submit</button>
+
+    </form>
+
+    <p id="errors" style="color:red;"></p>
+
+    <button id="clearBtn" style="display:none;">
+        Clear All Users
+    </button>
+
+    <h2>Registered Users</h2>
+
+    <div id="userList"></div>
+
+    <script>
+
+        function displayUsers() {
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            let output = document.getElementById("userList");
+
+            output.innerHTML = "";
+
+            if (users.length == 0) {
+                output.innerHTML = "No registered users.";
+                return;
+            }
+
+            let table = document.createElement("table");
+
+            table.border = "1";
+
+            let header = table.insertRow();
+
+            let headings = ["S.N.", "Name", "Email", "Age"];
+
+            headings.forEach(function(item) {
+                let th = document.createElement("th");
+                th.textContent = item;
+                header.appendChild(th);
+            });
+
+            users.forEach(function(user, index) {
+
+                let row = table.insertRow();
+
+                let values = [
+                    index + 1,
+                    user.name,
+                    user.email,
+                    user.age
+                ];
+
+                values.forEach(function(value) {
+                    let cell = row.insertCell();
+                    cell.textContent = value;
+                });
+
+            });
+
+            output.appendChild(table);
+        }
+
+
+        document.getElementById("registrationForm").addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let password = document.getElementById("password").value;
+            let confirmPassword = document.getElementById("confirmPassword").value;
+            let age = document.getElementById("age").value;
+            let terms = document.getElementById("terms").checked;
+
+            let errors = [];
+
+            if (name == "" || email == "" || password == "" ||
+                confirmPassword == "" || age == "") {
+                errors.push("All fields are required.");
+            }
+
+            if (name.length < 3) {
+                errors.push("Name must be at least 3 characters.");
+            }
+
+            let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailPattern.test(email)) {
+                errors.push("Please enter a valid email.");
+            }
+
+            if (password.length < 6) {
+                errors.push("Password must be at least 6 characters.");
+            }
+
+            if (password !== confirmPassword) {
+                errors.push("Passwords do not match.");
+            }
+
+            if (age == "" || Number(age) < 18) {
+                errors.push("Age must be 18 or above.");
+            }
+
+            if (!terms) {
+                errors.push("Please agree to terms and conditions.");
+            }
+
+            if (errors.length > 0) {
+
+                document.getElementById("errors").innerHTML =
+                    errors.join("<br>");
+
+                document.getElementById("clearBtn").style.display = "none";
+
+                return;
+            }
+
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+
+            let existingUser = users.find(function(user) {
+                return user.email.toLowerCase() == email.toLowerCase();
+            });
+
+            if (existingUser) {
+
+                document.getElementById("errors").innerHTML =
+                    "User already registered!";
+
+                document.getElementById("clearBtn").style.display = "block";
+
+                return;
+            }
+
+
+            let newUser = {
+                name: name,
+                email: email,
+                age: age
+            };
+
+
+            users.push(newUser);
+
+
+            localStorage.setItem("users", JSON.stringify(users));
+
+
+            alert("Registration successful!");
+
+            document.getElementById("registrationForm").reset();
+
+            document.getElementById("errors").innerHTML = "";
+
+            document.getElementById("clearBtn").style.display = "none";
+
+            displayUsers();
+
+        });
+
+
+        document.getElementById("clearBtn").addEventListener("click", function() {
+
+            localStorage.removeItem("users");
+
+            document.getElementById("errors").innerHTML = "";
+
+            document.getElementById("clearBtn").style.display = "none";
+
+            displayUsers();
+
+        });
+
+
+        displayUsers();
+
+    </script>
+
+</body>
+</html>
